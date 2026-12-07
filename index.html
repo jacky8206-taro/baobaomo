@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0d5ec2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="爆爆膜">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <title>爆爆膜 Online</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+  </script>
+</head>
+<body>
+  <!-- 手機直向提示 -->
+  <div id="orientation-overlay" class="orientation-overlay" aria-live="polite">
+    <div class="rotate-icon">📱</div>
+    <h2>建議轉為橫向遊玩</h2>
+    <p>《爆爆膜》採橫向視角設計，旋轉螢幕可獲得最佳視野</p>
+    <button id="btn-dismiss-orientation" class="btn btn-secondary btn-small" type="button" style="margin-top:16px;">繼續直向遊玩</button>
+  </div>
+
+  <!-- 1. 標題大廳畫面（復刻經典金色旋轉木馬登入大廳） -->
+  <section id="screen-title" class="screen ca-carousel-screen">
+    <!-- 頂部華麗酒紅金邊旋轉木馬頂棚與燈泡 -->
+    <div class="ca-canopy" aria-hidden="true">
+      <div class="ca-canopy-scallops"></div>
+      <div class="ca-canopy-bulbs"></div>
+    </div>
+
+    <!-- 背景柔光燈串 -->
+    <div class="ca-light-strings" aria-hidden="true">
+      <div class="ca-string s1"></div>
+      <div class="ca-string s2"></div>
+      <div class="ca-string s3"></div>
+      <div class="ca-string s4"></div>
+    </div>
+
+    <!-- 中央三座旋轉木馬立柱與《爆爆膜》角色動畫 -->
+    <div class="ca-carousel-stage" aria-hidden="true">
+      <div class="ca-horse-unit unit-left">
+        <div class="ca-pole"></div>
+        <div class="ca-rider">
+          <div class="ca-mount mount-blue"></div>
+          <img class="ca-rider-sprite" src="assets/chr_lvyou_down.png" alt="旅遊哥">
+        </div>
+        <div class="ca-pole-base"></div>
+      </div>
+
+      <div class="ca-horse-unit unit-center">
+        <div class="ca-pole"></div>
+        <div class="ca-rider">
+          <div class="ca-mount mount-pink"></div>
+          <img class="ca-rider-sprite" src="assets/chr_bucuchi_down.png" alt="不愁吃穿哥">
+        </div>
+        <div class="ca-pole-base"></div>
+      </div>
+
+      <div class="ca-horse-unit unit-right">
+        <div class="ca-pole"></div>
+        <div class="ca-rider">
+          <div class="ca-mount mount-violet"></div>
+          <img class="ca-rider-sprite" src="assets/chr_xingxiao_down.png" alt="行銷哥">
+        </div>
+        <div class="ca-pole-base"></div>
+      </div>
+    </div>
+
+    <!-- 底部旋轉木馬金棕圓弧地板 -->
+    <div class="ca-carousel-floor" aria-hidden="true"></div>
+
+    <!-- 中央下方：經典 1P 藍翼｜橘金登入機台｜2P 綠翼 -->
+    <div class="ca-login-dock">
+      <div class="ca-console-wrap">
+        <button id="btn-start" class="ca-wing-btn wing-1p" type="button" title="單機練習（1P + 3 電腦）">
+          <span>1P</span>
+          <small>單機</small>
+        </button>
+
+        <div class="ca-console-core">
+          <div class="ca-console-title">1 PLAYER &amp; ONLINE</div>
+          <div class="ca-console-screen">
+            <div class="ca-field-row">
+              <label class="ca-field-lbl" for="input-nickname">遊戲暱稱</label>
+              <input id="input-nickname" class="ca-field-inp" type="text" maxlength="10" placeholder="輸入暱稱" value="玩家">
+            </div>
+            <div class="ca-field-row">
+              <label class="ca-field-lbl" for="input-room-code">房間號碼</label>
+              <input id="input-room-code" class="ca-field-inp code-inp" type="text" maxlength="4" placeholder="連線填 4 碼" autocomplete="off" autocapitalize="characters">
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-host-room" class="ca-wing-btn wing-2p" type="button" title="建立線上連線房間">
+          <span>2P+</span>
+          <small>開房</small>
+        </button>
+      </div>
+
+      <div id="net-status" class="ca-login-status" aria-live="polite"></div>
+
+      <!-- 底部三顆經典亮面藍色矩形按鈕 -->
+      <div class="ca-login-bar-btns">
+        <button id="btn-start-bar" class="ca-blue-pill-btn" type="button" onclick="document.getElementById('btn-start').click()">單機練習</button>
+        <button id="btn-join-room" class="ca-blue-pill-btn primary" type="button">加入房間</button>
+        <button id="btn-host-bar" class="ca-blue-pill-btn" type="button" onclick="document.getElementById('btn-host-room').click()">建立房間</button>
+      </div>
+    </div>
+
+    <!-- 左下角操作說明文字 -->
+    <div class="ca-title-footnote">
+      ・請輸入「遊戲暱稱」點擊 <strong>1P 單機</strong> 直接開始練習。<br>
+      ・點擊 <strong>2P+ 開房</strong> 建立連線房間，或輸入 4 碼房號按 <strong>加入房間</strong>。<br>
+      ・方向鍵／WASD 移動，空白鍵放膜捲與掙脫。
+    </div>
+
+    <!-- 右下角《爆爆膜》氣泡徽章 Logo -->
+    <div class="ca-corner-logo" aria-label="爆爆膜 Online">
+      <div class="ca-corner-bubble">
+        <span class="ca-corner-title">爆爆膜!</span>
+        <span class="ca-corner-sub">ONLINE</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 選角大廳畫面（復刻經典爆爆王藍色亮面四人對戰房） -->
+  <section id="screen-select" class="screen hidden">
+    <div class="ca-room-frame">
+      <!-- 頂部深藍跑馬燈公告條 -->
+      <div class="ca-marquee-bar">
+        <span class="ca-marquee-text">「爆爆膜」村莊 10 號・海盜船 14 號 熱血開戰！點擊電腦格位可切換對手，支援 2～4 人輸入房號連線對戰！</span>
+      </div>
+
+      <!-- 主體雙欄 -->
+      <div class="ca-room-main">
+        <!-- 左欄：房間標題條 + 四人角色格位 + 房間聊天／系統訊息框 -->
+        <div class="ca-room-left">
+          <div class="ca-room-header">
+            <div class="ca-room-id-group">
+              <span id="room-code-badge" class="ca-room-num">001</span>
+              <span id="room-title-text" class="ca-room-name">爆爆膜大亂鬥・對戰房間</span>
+            </div>
+            <div class="ca-room-header-btns">
+              <button id="btn-copy-code" class="ca-aqua-btn hidden" type="button">複製房號</button>
+              <button id="btn-shuffle-ai" class="ca-aqua-btn" type="button">隨機換對手</button>
+            </div>
+          </div>
+
+          <!-- 四人玩家卡片列 -->
+          <div id="room-slot-grid" class="ca-slot-grid"></div>
+
+          <!-- 經典藍色房間聊天／系統訊息框 -->
+          <div class="ca-chat-panel">
+            <div class="ca-chat-tabs">
+              <span class="ca-chat-tab active">房間訊息</span>
+              <span id="lobby-mode-pill" class="ca-chat-tab-sub">單機練習室</span>
+            </div>
+            <div id="room-chat-log" class="ca-chat-log"></div>
+            <form id="room-chat-form" class="ca-chat-input-row">
+              <span class="ca-chat-target">&lt;給全部玩家&gt;</span>
+              <input id="room-chat-input" class="ca-chat-input" type="text" maxlength="40" placeholder="輸入訊息按 Enter 發送…" autocomplete="off">
+              <button class="ca-chat-send" type="submit">送出</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- 右欄：角色大看板 + 10 格選角 + 難度／能力條 + 地圖預覽 + 巨大橘黃開始鈕 -->
+        <div class="ca-room-right">
+          <!-- 頂部角色亮彩橫幅看板 -->
+          <div id="char-spotlight" class="ca-spotlight"></div>
+
+          <!-- 10 位角色選擇格（5x2） -->
+          <div id="char-grid" class="ca-char-grid"></div>
+
+          <!-- 難度切換與角色能力條 -->
+          <div class="ca-sub-box">
+            <div class="ca-sub-label">電腦難度</div>
+            <div id="difficulty-pills" class="ca-diff-row"></div>
+            <div id="lobby-char-info" class="ca-mini-stats"></div>
+          </div>
+
+          <!-- 經典地圖預覽與選擇區 -->
+          <div class="ca-map-section">
+            <div class="ca-sub-label">地 圖</div>
+            <div class="ca-map-row">
+              <canvas id="minimap-canvas" class="ca-minimap-canvas" width="150" height="130"></canvas>
+              <div class="ca-map-info-col">
+                <div id="map-name-bar" class="ca-map-name-bar">村莊 10 號</div>
+                <div class="ca-map-meta-lines">
+                  <div>人數：4 人大亂鬥</div>
+                  <div id="map-desc" class="ca-map-desc"></div>
+                </div>
+                <div id="map-pills" class="ca-map-btn-row"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 底部超大橘黃亮面「開 始」按鈕 -->
+          <button id="btn-launch-battle" class="ca-start-btn" type="button">開 始</button>
+        </div>
+      </div>
+
+      <!-- 底部系統工具列 -->
+      <div class="ca-bottom-bar">
+        <button id="btn-back-title" class="ca-bar-btn green" type="button">◀ 回標題</button>
+        <div class="ca-bar-spacer">爆爆膜 Online・十位哥經典對戰房</div>
+        <button id="btn-lobby-mute" class="ca-bar-btn" type="button">🔊 音效：開</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 對戰畫面（復刻經典爆爆王：左地圖＋底部能力列／右側邊欄計時、玩家名單、離開鈕） -->
+  <section id="screen-battle" class="screen hidden">
+    <div class="ca-battle-frame">
+      <!-- 頂部細藍邊條 -->
+      <div class="ca-battle-topbar">
+        <div id="battle-top-badge" class="ca-top-pill">💣 爆爆膜・對戰中</div>
+        <div class="ca-battle-top-tools">
+          <button id="btn-toggle-touch" class="ca-mini-tool" type="button" title="切換觸控搖桿">搖桿</button>
+          <button id="btn-toggle-mute" class="ca-mini-tool" type="button" title="靜音切換">音效</button>
+        </div>
+      </div>
+
+      <!-- 中央雙欄：左地圖區 ＋ 右側邊欄 -->
+      <div class="ca-battle-body">
+        <div class="ca-battle-left">
+          <div class="ca-canvas-bezel">
+            <canvas id="game-canvas" width="720" height="624"></canvas>
+          </div>
+          <!-- 經典底部「物品／能力清單」藍色格位列 -->
+          <div class="ca-item-dock">
+            <div class="ca-dock-label">能力清單</div>
+            <div id="player-stats-bar" class="ca-dock-slots"></div>
+          </div>
+        </div>
+
+        <!-- 右側經典藍色邊欄：剩餘時間 + 4 人名單 + 項目資訊 + 離開大按鈕 -->
+        <aside class="ca-battle-sidebar">
+          <div class="ca-timer-box">
+            <span class="ca-timer-label">剩餘時間</span>
+            <span id="hud-timer" class="ca-timer-digits">03:00</span>
+          </div>
+
+          <div id="hud-players" class="ca-roster-list"></div>
+
+          <div class="ca-info-box">
+            <div class="ca-info-head">項 目</div>
+            <div id="battle-info-body" class="ca-info-body"></div>
+          </div>
+
+          <button id="btn-quit-battle" class="ca-leave-btn" type="button">離 開</button>
+        </aside>
+      </div>
+    </div>
+
+    <!-- 手機虛擬搖桿與動作按鈕 -->
+    <div id="touch-controls" class="touch-controls">
+      <div id="joy-base" class="joy-base" aria-label="虛擬搖桿">
+        <span class="joy-arrow up">▲</span>
+        <span class="joy-arrow down">▼</span>
+        <span class="joy-arrow left">◀</span>
+        <span class="joy-arrow right">▶</span>
+        <div id="joy-knob" class="joy-knob"></div>
+      </div>
+      <div class="touch-action-group">
+        <button id="touch-btn-bomb" class="touch-btn touch-btn-bomb" type="button">
+          <span id="touch-bomb-label">放膜捲</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 結算畫面（復刻原版半透明浮層，直接覆蓋在戰場畫面上） -->
+  <section id="screen-result" class="screen ca-result-overlay hidden">
+    <div class="ca-res-wrap">
+      <!-- 頂部超大立體勝負字樣（勝利!! / 失敗!! / 平手!!）＋右上加成徽章 -->
+      <div class="ca-res-top">
+        <div id="result-stamp" class="ca-res-big-title is-win">勝利!!</div>
+        <div class="ca-res-bonus-pill">
+          <div>EXP <span>+100%</span></div>
+          <div>膜幣 <span>+100%</span></div>
+        </div>
+      </div>
+
+      <!-- 半透明深藍玻璃結算主面板 -->
+      <div class="ca-res-glass">
+        <div class="ca-res-table-head">
+          <span>名次</span>
+          <span>I D</span>
+          <span>擊破數</span>
+          <span>破箱數</span>
+          <span>經驗值</span>
+          <span>膜幣</span>
+          <span>評價</span>
+        </div>
+
+        <ul id="ranking-list" class="ca-res-rows"></ul>
+
+        <!-- 下方個人戰績摘要盒 -->
+        <div class="ca-res-personal">
+          <div class="ca-res-avatar-slot">
+            <img id="podium-sprite" class="ca-res-char-img" alt="玩家角色">
+          </div>
+          <div class="ca-res-summary-box">
+            <div class="ca-res-summary-head">
+              <div class="ca-res-sum-cell">
+                <span>經驗值</span>
+                <div id="res-my-exp-bar" class="ca-exp-meter"><div class="ca-exp-fill" style="width:65%"></div><em>65.0%</em></div>
+              </div>
+              <div class="ca-res-sum-cell">
+                <span>膜幣</span>
+                <div id="res-my-lucci" class="ca-led-num"><span>0000</span>120</div>
+              </div>
+            </div>
+            <div id="result-reward-box" class="ca-res-summary-body"></div>
+          </div>
+        </div>
+      </div>
+
+      <p id="result-sub" class="ca-res-meta"></p>
+
+      <div class="result-actions">
+        <button id="btn-rematch" class="btn" type="button">再來一場</button>
+        <button id="btn-back-select" class="btn btn-secondary" type="button">回對戰房</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 固定載入順序：peerjs → data → engine → ai → input → audio → render → net → app -->
+  <script src="peerjs.min.js"></script>
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+  <script src="ai.js"></script>
+  <script src="input.js"></script>
+  <script src="audio.js"></script>
+  <script src="render.js"></script>
+  <script src="net.js"></script>
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+</body>
+</html>
